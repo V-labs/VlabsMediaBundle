@@ -40,14 +40,14 @@ class TwigExtension extends AbstractExtension
         $this->templates = $templates;
     }
 
-    public function getFunctions()
+    public function getFunctions(): array
     {
         return [
             new TwigFunction('getBaseFile', [$this, 'getBaseFile'])
         ];
     }
 
-    public function getFilters()
+    public function getFilters(): array
     {
         return [
             new TwigFilter('vlabs_filter', [$this, 'filter']),

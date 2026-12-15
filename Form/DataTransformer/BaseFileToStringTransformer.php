@@ -26,7 +26,7 @@ class BaseFileToStringTransformer implements DataTransformerInterface
     /**
      * {@inheritdoc}
      */
-    public function transform($data)
+    public function transform(mixed $data): mixed
     {
         return ($data instanceof BaseFileInterface) ? new File($data->getPath(), false) : null;
     }
@@ -36,7 +36,7 @@ class BaseFileToStringTransformer implements DataTransformerInterface
      *
      * Handled by BaseFileListener on bind event
      */
-    public function reverseTransform($data)
+    public function reverseTransform(mixed $data): mixed
     {
         return $data;
     }

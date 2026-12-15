@@ -13,7 +13,7 @@ namespace Vlabs\MediaBundle\DependencyInjection;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Config\FileLocator;
-use Symfony\Component\HttpKernel\DependencyInjection\Extension;
+use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Loader;
 
 /**
@@ -25,11 +25,6 @@ use Symfony\Component\DependencyInjection\Loader;
  */
 class VlabsMediaExtension extends Extension
 {
-    private $driverTags = array (
-        'orm' => 'doctrine.event_subscriber',
-        'odm' => 'doctrine_mongodb.odm.event_subscriber'
-    );
-
     private $adapterMap = array(
         'orm' => 'Vlabs\MediaBundle\Adapter\Orm\DoctrineOrmAdapter',
         'odm' => 'Vlabs\MediaBundle\Adapter\Odm\MongoDb\MongoDbAdapter'
@@ -38,7 +33,7 @@ class VlabsMediaExtension extends Extension
     /**
      * {@inheritDoc}
      */
-    public function load(array $configs, ContainerBuilder $container)
+    public function load(array $configs, ContainerBuilder $container): void
     {
         $configuration = new Configuration();
         $config = $this->processConfiguration($configuration, $configs);
@@ -59,7 +54,6 @@ class VlabsMediaExtension extends Extension
             array($config['templates']['vlabs_file'], $config['templates']['vlabs_del'])
         ));
 
-        $container->getDefinition('vlabs_media.listener.uploader')->addTag($this->driverTags[$config['driver']]);
         $container->getDefinition('vlabs_media.handler.manager')->addMethodCall('setConfig', array($config['mapping']));
         $container->getDefinition('vlabs_media.annotation.cdn_reader')->addMethodCall('setConfig', array($config['cdn']));
     }

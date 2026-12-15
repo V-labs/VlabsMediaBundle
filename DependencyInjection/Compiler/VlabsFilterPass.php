@@ -20,7 +20,7 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 class VlabsFilterPass implements CompilerPassInterface
 {
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         if(!$container->hasDefinition('vlabs_media.filter_chain')) {
             return;
