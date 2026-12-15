@@ -22,7 +22,7 @@ use Vlabs\MediaBundle\Handler\MediaHandlerInterface;
  * Move & remove medias
  *
  * Subscribed to the prePersist/preRemove/postRemove Doctrine events via the
- * "doctrine.event_listener" service tag in Resources/config/services.xml
+ * "doctrine.event_listener" service tag in Resources/config/services.php
  * instead of implementing EventSubscriber (deprecated since symfony/doctrine-bridge 6.3).
  *
  * @author Valentin Ferriere <valentin.ferriere@gmail.com>
