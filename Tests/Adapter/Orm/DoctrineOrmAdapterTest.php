@@ -2,25 +2,26 @@
 
 namespace Vlabs\MediaBundle\Tests\Adapter\Orm;
 
+use PHPUnit\Framework\TestCase;
 use Vlabs\MediaBundle\Adapter\Orm\DoctrineOrmAdapter;
 
-class DoctrineOrmAdapterTest extends \PHPUnit_Framework_TestCase
+class DoctrineOrmAdapterTest extends TestCase
 {
     protected function getEventArgsMock()
     {
-        $args = $this->getMockBuilder('Doctrine\ORM\Event\LifecycleEventArgs')
+        $args = $this->getMockBuilder('Doctrine\Persistence\Event\LifecycleEventArgs')
                 ->disableOriginalConstructor()
                 ->getMock();
 
         $args
             ->expects($this->any())
-            ->method('getEntity')
+            ->method('getObject')
             ->will($this->returnValue($this->getBaseFileMock()))
         ;
 
         $args
             ->expects($this->any())
-            ->method('getEntityManager')
+            ->method('getObjectManager')
             ->will($this->returnValue($this->getEntityManagerMock()))
         ;
 
@@ -38,7 +39,7 @@ class DoctrineOrmAdapterTest extends \PHPUnit_Framework_TestCase
 
     public function getEntityManagerMock()
     {
-        $mock = $this->getMockBuilder('Doctrine\ORM\EntityManager')
+        $mock = $this->getMockBuilder('Doctrine\ORM\EntityManagerInterface')
                ->disableOriginalConstructor()
                ->getMock();
 
@@ -77,12 +78,15 @@ class DoctrineOrmAdapterTest extends \PHPUnit_Framework_TestCase
     public function testGetLoadedMetaDatas()
     {
         $adapter = new DoctrineOrmAdapter();
-        $adapter->getLoadedMetaDatas($this->getEventArgsMock());
+
+        $this->assertSame(array(), $adapter->getLoadedMetaDatas($this->getEventArgsMock()));
     }
 
     public function testGetClass()
     {
         $adapter = new DoctrineOrmAdapter();
-        $adapter->getClass($this->getBaseFileMock());
+        $baseFile = $this->getBaseFileMock();
+
+        $this->assertSame(get_class($baseFile), $adapter->getClass($baseFile));
     }
 }

@@ -2,14 +2,15 @@
 
 namespace Vlabs\MediaBundle\Tests\Filter;
 
+use PHPUnit\Framework\TestCase;
 use Vlabs\MediaBundle\Entity\BaseFileInterface;
 use Vlabs\MediaBundle\Filter\ImageCropFilter;
 
-class ImageCropFilterTest extends \PHPUnit_Framework_TestCase
+class ImageCropFilterTest extends TestCase
 {
     private $cacheDir;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->cacheDir = __DIR__.'/../Fixtures/cache/';
     }
@@ -94,10 +95,11 @@ class ImageCropFilterTest extends \PHPUnit_Framework_TestCase
 
     /**
      * @dataProvider getErrorDataBag
-     * @expectedException \InvalidArgumentException
      */
     public function testFilterException(BaseFileInterface $file, $alias, array $options)
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         $filter = new ImageCropFilter($this->cacheDir);
         $filter->setAlias($alias);
         $filter->handle($file, __DIR__.'/../Fixtures/image.jpg',$options);

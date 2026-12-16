@@ -2,13 +2,14 @@
 
 namespace Vlabs\MediaBundle\Tests\Filter;
 
+use PHPUnit\Framework\TestCase;
 use Vlabs\MediaBundle\Entity\BaseFileInterface;
 
-class AbstractFilterTest extends \PHPUnit_Framework_TestCase
+class AbstractFilterTest extends TestCase
 {
     private $cacheDir;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->cacheDir = __DIR__.'/../Fixtures/cache/';
     }

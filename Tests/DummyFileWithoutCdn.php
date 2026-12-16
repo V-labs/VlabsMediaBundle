@@ -12,9 +12,8 @@ class DummyFileWithoutCdn extends VlabsFile
 {
     /**
      * @var string $path
-     *
-     * @Assert\Image()
      */
+    #[Assert\Image]
     private $path;
 
     /**

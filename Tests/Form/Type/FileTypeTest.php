@@ -2,15 +2,15 @@
 
 namespace Vlabs\MediaBundle\Tests\Form\Type;
 
-use Symfony\Component\Form\Tests\Extension\Core\Type\FileTypeTest as BaseFileTypeTest;
-use Vlabs\MediaBundle\Tests\Form\Extension\TypeExtensionTest;
+use Symfony\Component\Form\PreloadedExtension;
+use Symfony\Component\Form\Test\TypeTestCase;
+use Vlabs\MediaBundle\Form\Type\FileType;
 
-class FileTypeTest extends BaseFileTypeTest
+class FileTypeTest extends TypeTestCase
 {
     public function testPassPathAsDataToView()
     {
-        $form = $this->factory->create('vlabs_file');
-        $form->setParent($this->getFormMock());
+        $form = $this->factory->create(FileType::class);
         $form->setData($this->createBaseFileMock('fichiers/test-file.jpg'));
         $view = $form->createView();
 
@@ -20,7 +20,7 @@ class FileTypeTest extends BaseFileTypeTest
 
     public function testPassNullAsDataToView()
     {
-        $form = $this->factory->create('vlabs_file');
+        $form = $this->factory->create(FileType::class);
         $form->setData(null);
 
         $view = $form->createView();
@@ -46,9 +46,9 @@ class FileTypeTest extends BaseFileTypeTest
         return $file;
     }
 
-    protected function getExtensions()
+    protected function getExtensions(): array
     {
-        return array(new TypeExtensionTest($this->getHandlerManagerMock(), $this->getFormFactoryMock()));
+        return array(new PreloadedExtension(array(new FileType($this->getHandlerManagerMock())), array()));
     }
 
     protected function getHandlerManagerMock()
@@ -58,44 +58,5 @@ class FileTypeTest extends BaseFileTypeTest
                ->getMock();
 
         return $handlerManager;
-    }
-
-    protected function getFormFactoryMock()
-    {
-        $mock = $this
-            ->getMockBuilder('Symfony\Component\Form\FormFactoryInterface')
-            ->disableOriginalConstructor()
-            ->getMock()
-        ;
-
-        return $mock;
-    }
-
-    protected function getFormMock()
-    {
-        $mock = $this->getMock('Symfony\Component\Form\Test\FormInterface');
-
-        $mock
-            ->expects($this->any())
-            ->method('getConfig')
-            ->will($this->returnValue($this->getFormConfigMock()))
-        ;
-
-        return $mock;
-    }
-
-    protected function getFormConfigMock()
-    {
-        $mock = $this->getMockBuilder('Symfony\Component\Form\FormConfigInterface')
-            ->disableOriginalConstructor()
-            ->getMock();
-
-        $mock
-            ->expects($this->any())
-            ->method('getDataClass')
-            ->will($this->returnValue('Vlabs\MediaBundle\Tests\DummyEntity'))
-        ;
-
-        return $mock;
     }
 }

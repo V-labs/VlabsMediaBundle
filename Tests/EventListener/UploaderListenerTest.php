@@ -2,17 +2,20 @@
 
 namespace Vlabs\MediaBundle\Tests\EventListener;
 
+use PHPUnit\Framework\TestCase;
 use Vlabs\MediaBundle\EventListener\UploaderListener;
 
-class UploaderListenerTest extends \PHPUnit_Framework_TestCase
+class UploaderListenerTest extends TestCase
 {
     protected $adapter;
+    protected $handler;
     protected $handlerManager;
     protected $filterChain;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->adapter = $this->getAdapterMock();
+        $this->handler = $this->getHandlerMock();
         $this->handlerManager = $this->getHandlerManagerMock();
         $this->filterChain = $this->getFilterChainMock();
     }
@@ -47,19 +50,19 @@ class UploaderListenerTest extends \PHPUnit_Framework_TestCase
         $mock
             ->expects($this->any())
             ->method('getHandlerForClass')
-            ->will($this->returnValue($this->getHandlerMock()))
+            ->will($this->returnValue($this->handler))
         ;
 
         $mock
             ->expects($this->any())
             ->method('getHandlerForDelete')
-            ->will($this->returnValue($this->getHandlerMock()))
+            ->will($this->returnValue($this->handler))
         ;
 
         $mock
             ->expects($this->any())
             ->method('getHandlerForObject')
-            ->will($this->returnValue($this->getHandlerMock()))
+            ->will($this->returnValue($this->handler))
         ;
 
         $mock
@@ -131,8 +134,9 @@ class UploaderListenerTest extends \PHPUnit_Framework_TestCase
         return $mock;
     }
 
-    public function tearDown()
+    public function tearDown(): void
     {
+        $this->handler = null;
         $this->handlerManager = null;
         $this->filterChain = null;
         $this->adapter = null;
@@ -144,6 +148,8 @@ class UploaderListenerTest extends \PHPUnit_Framework_TestCase
                 ->disableOriginalConstructor()
                 ->getMock();
 
+        $this->handler->expects($this->once())->method('move');
+
         $listener = new UploaderListener($this->handlerManager, $this->filterChain);
         $listener->prePersist($args);
     }
@@ -154,6 +160,8 @@ class UploaderListenerTest extends \PHPUnit_Framework_TestCase
                 ->disableOriginalConstructor()
                 ->getMock();
 
+        $this->handler->expects($this->once())->method('getUri');
+
         $listener = new UploaderListener($this->handlerManager, $this->filterChain);
         $listener->preRemove($args);
     }
@@ -163,6 +171,8 @@ class UploaderListenerTest extends \PHPUnit_Framework_TestCase
         $args = $this->getMockBuilder('Doctrine\Common\EventArgs')
                 ->disableOriginalConstructor()
                 ->getMock();
+
+        $this->handler->expects($this->once())->method('remove')->with(__DIR__.'/../Fixtures/test.gif');
 
         $listener = new UploaderListener($this->handlerManager, $this->filterChain);
         $listener->preRemove($args);

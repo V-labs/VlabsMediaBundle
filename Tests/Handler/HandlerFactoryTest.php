@@ -2,9 +2,10 @@
 
 namespace Vlabs\MediaBundle\Tests\Handler;
 
+use PHPUnit\Framework\TestCase;
 use Vlabs\MediaBundle\Handler\HandlerFactory;
 
-class HandlerFactoryTest extends \PHPUnit_Framework_TestCase
+class HandlerFactoryTest extends TestCase
 {
     public function getContainerMock($identifier)
     {
@@ -23,18 +24,17 @@ class HandlerFactoryTest extends \PHPUnit_Framework_TestCase
                 break;
             
             case 'vlabs_gaufrette_dummy_fs' :
-                $mock
-                    ->expects($this->at(0))
-                    ->method('get')
-                    ->with('vlabs_media.handler.gaufrette')
-                    ->will($this->returnValue($this->getGaufretteHandlerMock()))
-                ;
+                $services = array(
+                    'vlabs_media.handler.gaufrette' => $this->getGaufretteHandlerMock(),
+                    'knp_gaufrette.filesystem_map' => $this->getFileSystemMapMock(),
+                );
 
                 $mock
-                    ->expects($this->at(1))
+                    ->expects($this->exactly(2))
                     ->method('get')
-                    ->with('knp_gaufrette.filesystem_map')
-                    ->will($this->returnValue($this->getFileSystemMapMock()))
+                    ->will($this->returnCallback(function ($id) use ($services) {
+                        return $services[$id];
+                    }))
                 ;
                 break;
             
@@ -107,11 +107,10 @@ class HandlerFactoryTest extends \PHPUnit_Framework_TestCase
         $this->assertInstanceOf('Vlabs\MediaBundle\Handler\MediaHandlerInterface', $handler);
     }
     
-    /**
-     * @expectedException \Exception
-     */
     public function testFactoryReturnException()
     {
+        $this->expectException(\Exception::class);
+
         $factory = new HandlerFactory($this->getContainerMock('foo'));
         $factory->getHandler('foo');
     }

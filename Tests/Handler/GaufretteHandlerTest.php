@@ -2,24 +2,25 @@
 
 namespace Vlabs\MediaBundle\Tests\Handler;
 
+use PHPUnit\Framework\TestCase;
 use Vlabs\MediaBundle\Tools\Namer;
 use Vlabs\MediaBundle\Tests\DummyFile;
 use Vlabs\MediaBundle\Handler\GaufretteHandler;
 
-class GaufretteHandlerTest extends \PHPUnit_Framework_TestCase
+class GaufretteHandlerTest extends TestCase
 {
     protected $handler;
     protected $basePath;
     protected $targetDir;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->basePath = __DIR__.'/../Fixtures/test.gif';
         $this->targetDir = __DIR__.'/../Fixtures/directory';
         @copy($this->basePath, $this->targetDir.'/test.gif');
     }
 
-    public function tearDown()
+    public function tearDown(): void
     {
         @copy($this->targetDir.'/test.gif', $this->basePath);
         @unlink($this->targetDir.'/test.gif');
@@ -33,7 +34,9 @@ class GaufretteHandlerTest extends \PHPUnit_Framework_TestCase
         $this->handler = new GaufretteHandler($this->getCdnReaderMock());
         $this->handler->setNamer(new Namer());
         $this->handler->setUploadDir($this->targetDir);
-        $this->handler->setFileSystem($this->getFileSystemMock());
+        $fileSystem = $this->getFileSystemMock();
+        $fileSystem->expects($this->once())->method('write');
+        $this->handler->setFileSystem($fileSystem);
 
         $baseFile = $this->getBaseFile();
         $this->handler->move($baseFile);
@@ -42,7 +45,9 @@ class GaufretteHandlerTest extends \PHPUnit_Framework_TestCase
     public function testRemove()
     {
         $this->handler = new GaufretteHandler($this->getCdnReaderMock());
-        $this->handler->setFileSystem($this->getFileSystemMock());
+        $fileSystem = $this->getFileSystemMock();
+        $fileSystem->expects($this->once())->method('delete')->with($this->targetDir.'/test.gif');
+        $this->handler->setFileSystem($fileSystem);
 
         $this->handler->remove($this->targetDir.'/test.gif');
     }
@@ -62,13 +67,14 @@ class GaufretteHandlerTest extends \PHPUnit_Framework_TestCase
     {
         $baseFile = new DummyFile();
         $baseFile->setPath($this->basePath);
+        $baseFile->setContentType('image/gif');
 
         return $baseFile;
     }
     
     protected function getCdnReaderMock()
     {
-        $mock = $this->getMockBuilder('Vlabs\MediaBundle\Annotation\CdnReader')
+        $mock = $this->getMockBuilder('Vlabs\MediaBundle\Attribute\CdnReader')
                ->disableOriginalConstructor()
                ->getMock();
 

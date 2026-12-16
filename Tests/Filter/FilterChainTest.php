@@ -1,11 +1,12 @@
 <?php
 
-namespace Vlabs\MediaBundle\Tests\Handler;
+namespace Vlabs\MediaBundle\Tests\Filter;
 
+use PHPUnit\Framework\TestCase;
 use Vlabs\MediaBundle\Filter\FilterChain;
 use Vlabs\MediaBundle\Filter\FilterInterface;
 
-class FilterChainTest extends \PHPUnit_Framework_TestCase
+class FilterChainTest extends TestCase
 {
     public function getFilterBag()
     {
@@ -44,10 +45,11 @@ class FilterChainTest extends \PHPUnit_Framework_TestCase
 
     /**
      * @dataProvider getFilterBag
-     * @expectedException \InvalidArgumentException
      */
     public function testFilterChainThrowException(FilterInterface $filter, $alias)
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         $filterChain = new FilterChain();
         $filterChain->addFilter($filter, $alias);
 

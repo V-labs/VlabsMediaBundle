@@ -2,13 +2,14 @@
 
 namespace Vlabs\MediaBundle\Tests\Form\DataTransformer;
 
+use PHPUnit\Framework\TestCase;
 use Vlabs\MediaBundle\Form\DataTransformer\BaseFileToStringTransformer;
 
-class BaseFileToStringTransformerTest extends \PHPUnit_Framework_TestCase
+class BaseFileToStringTransformerTest extends TestCase
 {
     private $transformer;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         $this->transformer = new BaseFileToStringTransformer();
     }

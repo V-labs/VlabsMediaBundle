@@ -2,7 +2,7 @@
 
 namespace Vlabs\MediaBundle\Tests;
 
-use Vlabs\MediaBundle\Annotation\Vlabs;
+use Vlabs\MediaBundle\Attribute\Vlabs;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -12,19 +12,17 @@ class DummyEntity
 {
     /**
      * @var DummyFile
-     *
-     * @Vlabs\Media(identifier="dummy_identifier", upload_dir="images")
-     * @Assert\Valid()
      */
+    #[Vlabs\Media(identifier: 'dummy_identifier', upload_dir: 'images')]
+    #[Assert\Valid]
     private $file;
 
     /**
      * @var DummyFile
-     *
-     * @Vlabs\Media(identifier="dummy_identifier2", upload_dir="images")
-     * @Assert\NotBlank()
-     * @Assert\Valid()
      */
+    #[Vlabs\Media(identifier: 'dummy_identifier2', upload_dir: 'images')]
+    #[Assert\NotBlank]
+    #[Assert\Valid]
     private $image;
 
     /**
@@ -33,7 +31,7 @@ class DummyEntity
      * @param  DummyFile   $file
      * @return DummyEntity
      */
-    public function setFile(DummyFile $file = null)
+    public function setFile(?DummyFile $file = null)
     {
         $this->file = $file;
 

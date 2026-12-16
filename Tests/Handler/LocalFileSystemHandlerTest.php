@@ -1,24 +1,25 @@
 <?php
 
 namespace Vlabs\MediaBundle\Tests\Handler;
+use PHPUnit\Framework\TestCase;
 use Vlabs\MediaBundle\Tools\Namer;
 use Vlabs\MediaBundle\Tests\DummyFile;
 use Vlabs\MediaBundle\Handler\LocalFileSystemHandler;
 
-class LocalFileSystemHandlerTest extends \PHPUnit_Framework_TestCase
+class LocalFileSystemHandlerTest extends TestCase
 {
     protected $handler;
     protected $basePath;
     protected $targetDir;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->basePath = __DIR__.'/../Fixtures/test.gif';
         $this->targetDir = __DIR__.'/../Fixtures/directory';
         @copy($this->basePath, $this->targetDir.'/test.gif');
     }
 
-    public function tearDown()
+    public function tearDown(): void
     {
         @copy($this->targetDir.'/test.gif', $this->basePath);
         @unlink($this->targetDir.'/test.gif');
@@ -58,6 +59,7 @@ class LocalFileSystemHandlerTest extends \PHPUnit_Framework_TestCase
     {
         $baseFile = new DummyFile();
         $baseFile->setPath($this->basePath);
+        $baseFile->setContentType('image/gif');
 
         return $baseFile;
     }

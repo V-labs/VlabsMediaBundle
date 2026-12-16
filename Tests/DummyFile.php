@@ -4,7 +4,7 @@ namespace Vlabs\MediaBundle\Tests;
 
 use Vlabs\MediaBundle\Entity\BaseFile as VlabsFile;
 use Symfony\Component\Validator\Constraints as Assert;
-use Vlabs\MediaBundle\Annotation\Vlabs;
+use Vlabs\MediaBundle\Attribute\Vlabs;
 
 /**
  * Vlabs\MediaBundle\Tests\DummyFile
@@ -13,10 +13,9 @@ class DummyFile extends VlabsFile
 {
     /**
      * @var string $path
-     *
-     * @Assert\Image()
-     * @Vlabs\Cdn(base_url="dummy_host")
      */
+    #[Assert\Image]
+    #[Vlabs\Cdn(base_url: 'dummy_host')]
     private $path;
 
     /**

@@ -6,9 +6,10 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormBuilder;
-use Symfony\Component\Form\Tests\FormIntegrationTestCase;
+use Symfony\Component\Form\PreloadedExtension;
+use Symfony\Component\Form\Test\FormIntegrationTestCase;
 use Vlabs\MediaBundle\EventListener\BaseFileListener;
-use Vlabs\MediaBundle\Tests\Form\Extension\TypeExtensionTest;
+use Vlabs\MediaBundle\Form\Type\FileType;
 use Vlabs\MediaBundle\Tests\DummyFile;
 
 class BaseFileListenerTest extends FormIntegrationTestCase
@@ -17,22 +18,22 @@ class BaseFileListenerTest extends FormIntegrationTestCase
     protected $form;
     protected $builder;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
         $this->handlerManager = $this->getHandlerManagerMock();
 
-        $dispatcher = $this->getMock('Symfony\Component\EventDispatcher\EventDispatcherInterface');
+        $dispatcher = $this->createMock('Symfony\Component\EventDispatcher\EventDispatcherInterface');
         $this->builder = new FormBuilder(null, null, $dispatcher, $this->factory);
 
-        $this->form = $this->factory->create('vlabs_file', null, array('add_del' => true, 'del_label' => 'Delete'));
+        $this->form = $this->factory->create(FileType::class);
         $this->form->setParent($this->getFormMock());
     }
 
     protected function getFormMock()
     {
-        $mock = $this->getMock('Symfony\Component\Form\Test\FormInterface');
+        $mock = $this->createMock('Symfony\Component\Form\Test\FormInterface');
 
         $mock
             ->expects($this->any())
@@ -68,12 +69,6 @@ class BaseFileListenerTest extends FormIntegrationTestCase
             ->expects($this->any())
             ->method('getHandler')
             ->will($this->returnValue($this->getHandlerMock()))
-        ;
-
-        $handlerManager
-            ->expects($this->any())
-            ->method('isDeletable')
-            ->will($this->returnValue(true))
         ;
 
         return $handlerManager;
@@ -133,12 +128,12 @@ class BaseFileListenerTest extends FormIntegrationTestCase
         return $this->form->setData($this->createBaseFileMock('fichiers/test-file.jpg'));
     }
 
-    protected function getExtensions()
+    protected function getExtensions(): array
     {
-        return array(new TypeExtensionTest($this->getHandlerManagerMock(), $this->getFormFactoryMock()));
+        return array(new PreloadedExtension(array(new FileType($this->getHandlerManagerMock())), array()));
     }
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         $this->handlerManager = null;
         $this->form = null;
@@ -158,8 +153,9 @@ class BaseFileListenerTest extends FormIntegrationTestCase
 
     public function testPreSetData()
     {
-        $data = '';
+        $data = $this->createBaseFileMock('fichiers/test-file.jpg');
         $form = $this->getFormWithData();
+        $form->getParent()->expects($this->never())->method('add');
 
         $event = new FormEvent($form, $data);
 
@@ -186,8 +182,8 @@ class BaseFileListenerTest extends FormIntegrationTestCase
             __DIR__.'/../Fixtures/test.gif',
             'original.gif',
             'image/gif',
-            filesize(__DIR__.'/../Fixtures/test.gif'),
-            null
+            null,
+            true
         );
         $form = $this->getFormWithData();
 

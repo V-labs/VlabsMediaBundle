@@ -2,9 +2,10 @@
 
 namespace Vlabs\MediaBundle\Tests\Handler;
 
+use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-class AbstractHandlerTest extends \PHPUnit_Framework_TestCase
+class AbstractHandlerTest extends TestCase
 {
     public function testCreateBaseFile()
     {
@@ -12,8 +13,8 @@ class AbstractHandlerTest extends \PHPUnit_Framework_TestCase
             __DIR__.'/../Fixtures/test.gif',
             'original.gif',
             'image/gif',
-            filesize(__DIR__.'/../Fixtures/test.gif'),
-            null
+            null,
+            true
         );
 
         $stub = $this->getMockForAbstractClass('Vlabs\MediaBundle\Handler\AbstractHandler');

@@ -22,8 +22,22 @@
         "symfony/finder": "^6.4|^7.4",
         "twig/twig": "^3.0"
     },
+    "require-dev": {
+        "doctrine/doctrine-bundle": "^2.0",
+        "symfony/mime": "^6.4|^7.4",
+        "symfony/phpunit-bridge": "^6.4|^7.4",
+        "symfony/twig-bundle": "^6.4|^7.4"
+    },
+    "scripts": {
+        "phpunit": "simple-phpunit",
+        "install-sf6": "SYMFONY_REQUIRE=6.4.* composer update",
+        "install-sf7": "SYMFONY_REQUIRE=7.4.* composer update"
+    },
     "autoload": {
         "psr-0": { "Vlabs\\MediaBundle": "" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Vlabs\\MediaBundle\\": "" }
     },
     "target-dir": "Vlabs/MediaBundle"
 }

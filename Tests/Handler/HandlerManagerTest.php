@@ -2,15 +2,16 @@
 
 namespace Vlabs\MediaBundle\Tests\Handler;
 
-use Vlabs\MediaBundle\Annotation\MediaReader;
+use PHPUnit\Framework\TestCase;
+use Vlabs\MediaBundle\Attribute\MediaReader;
 use Vlabs\MediaBundle\Handler\HandlerManager;
 
-class HandlerManagerTest extends \PHPUnit_Framework_TestCase
+class HandlerManagerTest extends TestCase
 {
     protected $adapter;
     protected $mediaReader;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->mediaReader = new MediaReader();
         $this->adapter = $this->getAdapterMock();
@@ -87,7 +88,7 @@ class HandlerManagerTest extends \PHPUnit_Framework_TestCase
         return $mock;
     }
 
-    public function tearDown()
+    public function tearDown(): void
     {
         $this->mediaReader = null;
         $this->adapter = null;
@@ -111,10 +112,12 @@ class HandlerManagerTest extends \PHPUnit_Framework_TestCase
 
     /**
      * @dataProvider handlersBag
-     * @expectedException \Doctrine\Common\Annotations\AnnotationException
      */
-    public function testHandlerCreationFailsWithoutIdentifier($handlerId, $handlerClass)
+    public function testHandlerCreationFailsWithoutAttribute($handlerId, $handlerClass)
     {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Attribute Vlabs\Media not found');
+
         $config = $this->getConfigDatas($handlerId);
         $factory = $this->getFactoryMock($handlerId);
 
